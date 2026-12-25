@@ -27,6 +27,9 @@ public final class ClientPacketHandler {
 
     public static void register() {
 
+        ClientPlayNetworking.registerGlobalReceiver(ModPackets.SHOP_STATE_ID,
+            (payload, ctx) -> ctx.client().execute(() -> InventoryShopButton.pinned = payload.pinned()));
+
         ClientPlayNetworking.registerGlobalReceiver(ModPackets.OPEN_SHOPS_LIST_ID,
             (payload, ctx) -> {
                 // Populate navigation holder with shop list
@@ -123,6 +126,16 @@ public final class ClientPacketHandler {
                         s.rebuild();
                     }
                 });
+            });
+
+        // ==================== Skin System Receivers ====================
+
+        // S2C: Server sends another player's skin data
+        ClientPlayNetworking.registerGlobalReceiver(ModPackets.SKIN_DATA_ID,
+            (payload, ctx) -> {
+                UUID uuid = new UUID(payload.uuidMost(), payload.uuidLeast());
+                byte[] pngData = payload.pngData();
+                if (com.example.shopmod.data.SkinData.isValid(pngData)) SkinHelper.saveOtherSkin(uuid, pngData);
             });
 
         // ==================== Recovery System Receivers ====================

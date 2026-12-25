@@ -32,16 +32,19 @@ public class ItemPickerScreen extends Screen {
     private List<ItemStack> shown;
     private EditBox searchBox;
     private int page = 0;
-    private static final int COLS=9, ROWS=7, PER_PAGE=COLS*ROWS;
+    private static final int COLS=9, ROWS=6, PER_PAGE=COLS*ROWS;
     private static final int SLOT_SIZE=22, SLOT_GAP=3;
-    private static final int W=COLS*(SLOT_SIZE+SLOT_GAP)+30, H=250;
+    private static final int W=COLS*(SLOT_SIZE+SLOT_GAP)+30, H=230;
 
     private static final Set<String> EXCLUDED_ITEMS = Set.of(
         "minecraft:command_block","minecraft:chain_command_block","minecraft:repeating_command_block",
         "minecraft:command_block_minecart","minecraft:structure_block","minecraft:structure_void",
         "minecraft:barrier","minecraft:light","minecraft:jigsaw","minecraft:debug_stick",
         "minecraft:test_block","minecraft:test_instance_block","minecraft:end_portal_frame","minecraft:bedrock",
-        "minecraft:spawner","minecraft:trial_spawner","minecraft:player_head", "minecraft:tipped_arrow", "minecraft:air", "minecraft:vault"
+        "minecraft:spawner","minecraft:trial_spawner","minecraft:player_head", "minecraft:tipped_arrow", "minecraft:air", "minecraft:vault",
+        // Cannot be obtained as items in survival
+        "minecraft:chiseled_soulshale","minecraft:chorus_plant","minecraft:reinforced_deepslate",
+        "minecraft:farmland","minecraft:dirt_path"
     );
 
     /**
@@ -125,7 +128,7 @@ public class ItemPickerScreen extends Screen {
 
     private boolean isHiddenItem(String id) {
         return id.contains("command") || id.contains("barrier") || id.contains("structure")
-            || id.contains("jigsaw") || id.contains("light") || id.contains("test_block")
+            || id.contains("jigsaw") || id.contains("test_block")
             || id.contains("test_instance") || id.endsWith("_spawn_egg");
     }
 
@@ -187,7 +190,7 @@ public class ItemPickerScreen extends Screen {
             if(hov) hovered=shown.get(idx);
         }
         int total=Math.max(1,(shown.size()+PER_PAGE-1)/PER_PAGE);
-        ctx.drawCenteredString(font, Component.literal(I18n.get("picker.page_info", page+1, total, shown.size())), px+W/2, py+H-38, 0xAAAAAA);
+        ctx.drawCenteredString(font, Component.literal(I18n.get("picker.page_info", page+1, total, shown.size())), px+W/2, py+H-34, 0xFFFFFF55);
         super.render(ctx, mx, my, delta);
         // Proper tooltip rendering
         if(!hovered.isEmpty()) {

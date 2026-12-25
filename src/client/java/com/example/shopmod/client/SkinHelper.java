@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 
 import com.example.shopmod.ShopMod;
+import com.example.shopmod.data.SkinData;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -13,6 +14,8 @@ import java.io.InputStream;
 import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -107,6 +110,27 @@ public final class SkinHelper {
         } catch (Exception e) {
             System.out.println("[ShopMod] Error saving skin to AllPlayerSkins: " + e.getMessage());
         }
+    }
+
+    /** Hashes of the skins already on disk, so the server only sends what is missing or changed. */
+    public static Map<UUID, Long> cachedSkinHashes() {
+        Map<UUID, Long> hashes = new HashMap<>();
+        if (!Files.isDirectory(ALL_SKINS_DIR)) return hashes;
+        try (var files = Files.list(ALL_SKINS_DIR)) {
+            for (Path file : files.toList()) {
+                String name = file.getFileName().toString();
+                if (!name.endsWith(".png") || hashes.size() >= SkinData.MAX_KNOWN) continue;
+                try {
+                    hashes.put(UUID.fromString(name.substring(0, name.length() - 4)),
+                        SkinData.hash(Files.readAllBytes(file)));
+                } catch (IllegalArgumentException ignored) {
+                    // Not a skin file
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("[ShopMod] Error reading cached skins: " + e.getMessage());
+        }
+        return hashes;
     }
 
     // ==================== Face Drawing ====================

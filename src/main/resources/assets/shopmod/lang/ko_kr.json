@@ -1,0 +1,23 @@
+{
+  "item.shopmod.market_stall": "시장 가판대",
+  "message.shopmod.need_item": "§c먼저 시장 가판대를 만들어 우클릭하세요.",
+  "message.shopmod.created": "§a상점이 생성되었습니다: §e%s의 상점",
+  "message.shopmod.button_added": "§7시장 가판대가 인벤토리의 버튼이 되었습니다.",
+  "message.shopmod.closed_for_buyers": "§c이 상점은 지금 닫혀 있습니다.",
+  "message.shopmod.opened": "§a상점을 열었습니다.",
+  "message.shopmod.open_failed": "§c여기에서는 상점을 열 수 없습니다.",
+  "shopmod.list.open_shop": "상점 열기",
+  "shopmod.list.close_shop": "상점 닫기",
+  "shopmod.list.recover": "클릭하여 아이템 되찾기",
+  "shopmod.list.closed_tag": "(닫힘)",
+  "shopmod.button.tooltip": "상점",
+  "shopmod.list.delete": "삭제",
+  "shopmod.list.confirm_delete": "확실해요?",
+  "message.shopmod.delete_has_offers": "§c상점을 삭제하기 전에 모든 상품을 내리세요.",
+  "message.shopmod.deleted": "§a상점이 삭제되었습니다.",
+  "message.shopmod.sold": "§a%s님이 당신의 상점에서 §e%s x%s§a을(를) §e%s x%s§a에 구매했습니다",
+  "message.shopmod.missed_sales": "§6자리를 비운 동안:",
+  "shopmod.list.search": "플레이어 이름 검색",
+  "shopmod.list.create_short": "만들기",
+  "shopmod.list.recover_short": "되찾기"
+}

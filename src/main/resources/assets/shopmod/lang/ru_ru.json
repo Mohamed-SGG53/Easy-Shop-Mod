@@ -1,0 +1,23 @@
+{
+  "item.shopmod.market_stall": "Торговый прилавок",
+  "message.shopmod.need_item": "§cСначала создайте торговый прилавок и нажмите им правой кнопкой.",
+  "message.shopmod.created": "§aМагазин создан: §eМагазин %s",
+  "message.shopmod.button_added": "§7Прилавок теперь стал кнопкой в инвентаре.",
+  "message.shopmod.closed_for_buyers": "§cЭтот магазин сейчас закрыт.",
+  "message.shopmod.opened": "§aВаш магазин открыт.",
+  "message.shopmod.open_failed": "§cНе удалось открыть магазин здесь.",
+  "shopmod.list.open_shop": "Открыть магазин",
+  "shopmod.list.close_shop": "Закрыть магазин",
+  "shopmod.list.recover": "Нажмите, чтобы вернуть вещи",
+  "shopmod.list.closed_tag": "(закрыт)",
+  "shopmod.button.tooltip": "Магазины",
+  "shopmod.list.delete": "Удалить",
+  "shopmod.list.confirm_delete": "Точно?",
+  "message.shopmod.delete_has_offers": "§cУберите все предложения перед удалением магазина.",
+  "message.shopmod.deleted": "§aВаш магазин удалён.",
+  "message.shopmod.sold": "§a%s купил §e%s x%s§a в вашем магазине за §e%s x%s",
+  "message.shopmod.missed_sales": "§6Пока вас не было:",
+  "shopmod.list.search": "Поиск по имени игрока",
+  "shopmod.list.create_short": "Создать",
+  "shopmod.list.recover_short": "Вернуть"
+}

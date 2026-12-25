@@ -1,0 +1,23 @@
+{
+  "item.shopmod.market_stall": "Barraca de mercado",
+  "message.shopmod.need_item": "§cPrimeiro crie uma barraca de mercado e clique com o botão direito.",
+  "message.shopmod.created": "§aLoja criada: §eLoja de %s",
+  "message.shopmod.button_added": "§7A barraca de mercado agora é um botão no seu inventário.",
+  "message.shopmod.closed_for_buyers": "§cEsta loja está fechada no momento.",
+  "message.shopmod.opened": "§aSua loja está aberta.",
+  "message.shopmod.open_failed": "§cNão foi possível abrir a loja aqui.",
+  "shopmod.list.open_shop": "Abrir loja",
+  "shopmod.list.close_shop": "Fechar loja",
+  "shopmod.list.recover": "Clique para recuperar seus itens",
+  "shopmod.list.closed_tag": "(fechada)",
+  "shopmod.button.tooltip": "Lojas",
+  "shopmod.list.delete": "Excluir",
+  "shopmod.list.confirm_delete": "Certeza?",
+  "message.shopmod.delete_has_offers": "§cRemova todas as ofertas antes de excluir a loja.",
+  "message.shopmod.deleted": "§aSua loja foi excluída.",
+  "message.shopmod.sold": "§a%s comprou §e%s x%s§a da sua loja por §e%s x%s",
+  "message.shopmod.missed_sales": "§6Enquanto você estava fora:",
+  "shopmod.list.search": "Buscar por jogador",
+  "shopmod.list.create_short": "Criar",
+  "shopmod.list.recover_short": "Recuperar"
+}
