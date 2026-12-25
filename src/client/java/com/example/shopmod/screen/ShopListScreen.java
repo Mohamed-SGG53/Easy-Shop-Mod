@@ -187,7 +187,8 @@ public class ShopListScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mx = ctx.mouseX(), my = ctx.mouseY();
         ctx.fill(0, 0, width, height, 0x88000000);
         int px = (width - W) / 2, py = (height - H) / 2;
         ctx.fill(px, py, px + W, py + H, 0xCC000000);
@@ -247,7 +248,7 @@ public class ShopListScreen extends Screen {
             }
         }
         ctx.centeredText(font, Component.literal(I18n.get("shoplist.count", visible.size())), px + W / 2, py + H - 36, 0xFFAAAAAA);
-        super.extractRenderState(ctx, mx, my, delta);
+        super.extractRenderState(ctx);
     }
 
     @Override

@@ -168,7 +168,8 @@ public class ItemPickerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mx = ctx.mouseX(), my = ctx.mouseY();
         ctx.fill(0, 0, width, height, 0x88000000);
         int px=(width-W)/2, py=(height-H)/2;
         ctx.fill(px,py,px+W,py+H,0xE0100800);
@@ -191,7 +192,7 @@ public class ItemPickerScreen extends Screen {
         }
         int total=Math.max(1,(shown.size()+PER_PAGE-1)/PER_PAGE);
         ctx.centeredText(font, Component.literal(I18n.get("picker.page_info", page+1, total, shown.size())), px+W/2, py+H-34, 0xFFFFFF55);
-        super.extractRenderState(ctx, mx, my, delta);
+        super.extractRenderState(ctx);
         // Proper tooltip rendering
         if(!hovered.isEmpty()) {
             ctx.setTooltipForNextFrame(font, hovered, mx, my);

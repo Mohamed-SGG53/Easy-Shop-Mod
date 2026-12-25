@@ -34,7 +34,7 @@ public final class InventoryShopButton extends AbstractWidget {
         setTooltip(Tooltip.create(getMessage()));
         place();
         // A hidden widget is not drawn, so it cannot update itself
-        ScreenEvents.beforeExtract(screen).register((s, ctx, mouseX, mouseY, delta) -> place());
+        ScreenEvents.beforeExtract(screen).register((s, ctx) -> place());
     }
 
     public static void register() {
@@ -59,12 +59,12 @@ public final class InventoryShopButton extends AbstractWidget {
             setPosition(position.shopmod$leftPos() + 150, position.shopmod$topPos() + 61);
         }
         // Hidden widgets take no clicks and show no tooltip
-        visible = shown;
+        setVisible(shown);
         active = shown;
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor ctx) {
         place();
         int x = getX(), y = getY();
         ctx.fill(x, y, x + SIZE, y + SIZE, isHovered() ? 0xFFFFFFFF : 0xFF373737);

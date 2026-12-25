@@ -109,7 +109,8 @@ public class ShopOwnerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mx = ctx.mouseX(), my = ctx.mouseY();
         ctx.fill(0, 0, width, height, 0x88000000);
         int px = (width - W) / 2, py = (height - H) / 2;
         ctx.fill(px, py, px + W, py + H, 0xCC000000);
@@ -164,7 +165,7 @@ public class ShopOwnerScreen extends Screen {
 
         int total = Math.max(1, (int) Math.ceil(trades.size() / (double) PER_PAGE));
         ctx.text(font, Component.literal(I18n.get("shop.page_offers", page + 1, total, trades.size())), px + W / 2 + 10, py + H - 24, 0xFFFFFFFF);
-        super.extractRenderState(ctx, mx, my, delta);
+        super.extractRenderState(ctx);
 
         if (!pendingSell.isEmpty() && sellHov) {
             ctx.setTooltipForNextFrame(font, pendingSell, mx, my);

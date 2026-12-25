@@ -57,7 +57,8 @@ public class RecoveryScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mx = ctx.mouseX(), my = ctx.mouseY();
         ctx.fill(0, 0, width, height, 0x88000000);
         int px = (width - W) / 2, py = (height - H) / 2;
         ctx.fill(px, py, px + W, py + H, 0xE0100800);
@@ -84,7 +85,7 @@ public class RecoveryScreen extends Screen {
         int total = Math.max(1, (int) Math.ceil(storage.size() / (double) PER_PAGE));
         ctx.centeredText(font, Component.literal(I18n.get("storage.page", page + 1, total, storage.size())), px + W / 2, py + H - 42, 0xFFFFFFFF);
 
-        super.extractRenderState(ctx, mx, my, delta);
+        super.extractRenderState(ctx);
 
         // Proper tooltip rendering
         if (!storage.isEmpty()) {

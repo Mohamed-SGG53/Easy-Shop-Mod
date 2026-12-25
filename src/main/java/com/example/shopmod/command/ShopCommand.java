@@ -2,12 +2,15 @@ package com.example.shopmod.command;
 
 import com.example.shopmod.ShopMod;
 import com.example.shopmod.ShopService;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.example.shopmod.data.I18n;
 import com.example.shopmod.data.RecoveryData;
 import com.example.shopmod.data.ShopData;
 import com.example.shopmod.data.ShopManager;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.core.HolderLookup;
@@ -30,8 +33,8 @@ public final class ShopCommand {
 
     // Suggests only the owner name (no "'s Shop" suffix) so word() can parse it
     private static final SuggestionProvider<CommandSourceStack> SHOP_SUGGESTIONS =
-        (context, builder) -> {
-            ShopManager mgr = ShopManager.get(context.getSource().getServer());
+        SuggestionProviders.serverOnly((server, context, builder) -> {
+            ShopManager mgr = ShopManager.get(server);
             Set<String> owners = mgr.getAllOwners();
             String input = builder.getRemaining().toLowerCase();
             for (String owner : owners) {
@@ -40,14 +43,14 @@ public final class ShopCommand {
                 }
             }
             return builder.buildFuture();
-        };
+        });
 
     // Suggests online players who do NOT already own a shop (for transfer target)
     private static final SuggestionProvider<CommandSourceStack> TRANSFER_TARGET_SUGGESTIONS =
-        (context, builder) -> {
-            ShopManager mgr = ShopManager.get(context.getSource().getServer());
+        SuggestionProviders.serverOnly((server, context, builder) -> {
+            ShopManager mgr = ShopManager.get(server);
             String input = builder.getRemaining().toLowerCase();
-            for (ServerPlayer p : context.getSource().getServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 String name = p.getName().getString();
                 if (!mgr.playerHasShop(name, p.getUUID())
                     && name.toLowerCase().startsWith(input)) {
@@ -55,7 +58,7 @@ public final class ShopCommand {
                 }
             }
             return builder.buildFuture();
-        };
+        });
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
                                 CommandBuildContext access,
@@ -130,17 +133,20 @@ public final class ShopCommand {
 
         // /shopadmin - Admin commands (OP only)
         dispatcher.register(Commands.literal("shopadmin")
-            .requires(src -> src.getPlayer() != null && src.getServer().getPlayerList().isOp(new NameAndId(src.getPlayer().getGameProfile())))
+            .requires(PermissionPredicates.<CommandSourceStack>custom(context ->
+                context.get(PermissionContext.ENTITY) instanceof ServerPlayer player
+                    && context.get(PermissionContext.SERVER).getPlayerList().isOp(new NameAndId(player.getGameProfile())),
+                false))
             .then(Commands.literal("transfer")
-                .then(Commands.argument("shopOwner", StringArgumentType.word())
+                .then(Commands.argument("shopOwner", StringArgument.word())
                     .suggests(SHOP_SUGGESTIONS)
-                    .then(Commands.argument("target", StringArgumentType.word())
+                    .then(Commands.argument("target", StringArgument.word())
                         .suggests(TRANSFER_TARGET_SUGGESTIONS)
                         .executes(ctx -> {
                             CommandSourceStack source = ctx.getSource();
                             MinecraftServer server = source.getServer();
-                            String shopOwnerName = StringArgumentType.getString(ctx, "shopOwner");
-                            String targetName = StringArgumentType.getString(ctx, "target");
+                            String shopOwnerName = StringArgument.getString(ctx, "shopOwner");
+                            String targetName = StringArgument.getString(ctx, "target");
                             ShopManager mgr = ShopManager.get(server);
 
                             // Find shopOwner player (can be offline - look up shop by name)
@@ -203,12 +209,12 @@ public final class ShopCommand {
                             return 1;
                         }))))
             .then(Commands.literal("delete")
-                .then(Commands.argument("player", StringArgumentType.word())
+                .then(Commands.argument("player", StringArgument.word())
                     .suggests(SHOP_SUGGESTIONS)
                     .executes(ctx -> {
                         CommandSourceStack source = ctx.getSource();
                         MinecraftServer server = source.getServer();
-                        String targetName = StringArgumentType.getString(ctx, "player");
+                        String targetName = StringArgument.getString(ctx, "player");
                         ShopManager mgr = ShopManager.get(server);
                         HolderLookup.Provider registries = server.registryAccess();
 
@@ -226,7 +232,7 @@ public final class ShopCommand {
                         }
 
                         if (shopData == null) {
-                            source.sendFailure(Component.literal(I18n.get("msg.shop_not_found_admin", StringArgumentType.getString(ctx, "player"))));
+                            source.sendFailure(Component.literal(I18n.get("msg.shop_not_found_admin", StringArgument.getString(ctx, "player"))));
                             return 0;
                         }
 

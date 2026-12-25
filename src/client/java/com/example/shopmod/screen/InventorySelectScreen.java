@@ -104,7 +104,8 @@ public class InventorySelectScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mx = ctx.mouseX(), my = ctx.mouseY();
         ctx.fill(0, 0, width, height, 0x88000000);
         int px = (width - W) / 2, py = (height - H) / 2;
 
@@ -154,7 +155,7 @@ public class InventorySelectScreen extends Screen {
 
         drawCursorStack(ctx, mx, my);
         ctx.centeredText(font, Component.literal(I18n.get("select.hint")), px + W / 2, py + H - 14, 0xFF888888);
-        super.extractRenderState(ctx, mx, my, delta);
+        super.extractRenderState(ctx);
 
         // === Tooltip: يظهر لما الماوس يقف فوق أي Item ===
         if (specialHov && !selectedStack.isEmpty()) {

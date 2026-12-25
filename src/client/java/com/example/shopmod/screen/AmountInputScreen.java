@@ -57,7 +57,8 @@ public class AmountInputScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mx = ctx.mouseX(), my = ctx.mouseY();
         ctx.fill(0, 0, width, height, 0x88000000);
         int px=(width-W)/2, py=(height-H)/2;
         ctx.fill(px,py,px+W,py+H,0xE0100800);
@@ -69,7 +70,7 @@ public class AmountInputScreen extends Screen {
         ctx.item(displayStack, px+W/2-8, py+34);
         ctx.centeredText(font, displayStack.getHoverName(), px+W/2, py+60, 0xFFFFFFFF);
         ctx.centeredText(font, Component.literal(I18n.get("amount.enter")), px+W/2, py+72, 0xAAAAAA);
-        super.extractRenderState(ctx, mx, my, delta);
+        super.extractRenderState(ctx);
     }
 
     private void confirm() {

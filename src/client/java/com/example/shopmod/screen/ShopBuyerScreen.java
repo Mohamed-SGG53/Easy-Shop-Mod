@@ -88,7 +88,8 @@ public class ShopBuyerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mx = ctx.mouseX(), my = ctx.mouseY();
         ctx.fill(0, 0, width, height, 0x88000000);
         int px = (width - W) / 2, py = (height - H) / 2;
         ctx.fill(px, py, px + W, py + H, 0xCC000000);
@@ -193,7 +194,7 @@ public class ShopBuyerScreen extends Screen {
 
             ctx.text(font, Component.literal(I18n.get("buyer.offers_count", trades.size())), px + W / 2 - 5, py + H - 18, 0xFFFFFFFF);
         }
-        super.extractRenderState(ctx, mx, my, delta);
+        super.extractRenderState(ctx);
 
         // Tooltip rendering for hovered item slots
         for (int ti = scrollOffset; ti < Math.min(scrollOffset + VISIBLE_TRADES, trades.size()); ti++) {
