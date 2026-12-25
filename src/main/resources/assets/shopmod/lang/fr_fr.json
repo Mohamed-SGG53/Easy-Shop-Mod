@@ -1,0 +1,23 @@
+{
+  "item.shopmod.market_stall": "Étal de marché",
+  "message.shopmod.need_item": "§cFabriquez d'abord un étal de marché et faites un clic droit avec.",
+  "message.shopmod.created": "§aBoutique créée : §eBoutique de %s",
+  "message.shopmod.button_added": "§7L'étal de marché est maintenant un bouton dans votre inventaire.",
+  "message.shopmod.closed_for_buyers": "§cCette boutique est fermée pour le moment.",
+  "message.shopmod.opened": "§aVotre boutique est ouverte.",
+  "message.shopmod.open_failed": "§cImpossible d'ouvrir la boutique ici.",
+  "shopmod.list.open_shop": "Ouvrir la boutique",
+  "shopmod.list.close_shop": "Fermer la boutique",
+  "shopmod.list.recover": "Cliquez pour récupérer vos objets",
+  "shopmod.list.closed_tag": "(fermée)",
+  "shopmod.button.tooltip": "Boutiques",
+  "shopmod.list.delete": "Suppr.",
+  "shopmod.list.confirm_delete": "Sûr ?",
+  "message.shopmod.delete_has_offers": "§cRetirez toutes vos offres avant de supprimer la boutique.",
+  "message.shopmod.deleted": "§aVotre boutique a été supprimée.",
+  "message.shopmod.sold": "§a%s a acheté §e%s x%s§a dans votre boutique pour §e%s x%s",
+  "message.shopmod.missed_sales": "§6Pendant votre absence :",
+  "shopmod.list.search": "Rechercher un joueur",
+  "shopmod.list.create_short": "Créer",
+  "shopmod.list.recover_short": "Récupérer"
+}

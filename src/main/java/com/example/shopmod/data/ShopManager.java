@@ -33,7 +33,40 @@ public class ShopManager extends SavedData {
     private final Map<String, ShopData> shops  = new LinkedHashMap<>();
     private final Map<String, UUID>     npcIds = new HashMap<>();
 
+    /** Players who have used a Market Stall, and those who now have the inventory button. */
+    private final Set<UUID> activated = new HashSet<>();
+    private final Set<UUID> pinned    = new HashSet<>();
+    /** Villagers that were removed; any that was in an unloaded chunk removes itself later. */
+    private final Set<UUID> retired   = new HashSet<>();
+
+    /** Sales made while the seller was offline, told to them when they join. */
+    private final List<CompoundTag> missedSales = new ArrayList<>();
+    private static final int MAX_MISSED_PER_SELLER = 50;
+
     public ShopManager() {}
+
+    public void addMissedSale(String seller, CompoundTag sale) {
+        sale.putString("seller", seller);
+        missedSales.add(sale);
+        List<CompoundTag> own = missedSales.stream().filter(s -> seller.equals(s.getString("seller").orElse(""))).toList();
+        if (own.size() > MAX_MISSED_PER_SELLER) missedSales.remove(own.get(0));
+        setDirty();
+    }
+
+    public List<CompoundTag> takeMissedSales(String seller) {
+        List<CompoundTag> own = missedSales.stream().filter(s -> seller.equals(s.getString("seller").orElse(""))).toList();
+        if (!own.isEmpty()) {
+            missedSales.removeAll(own);
+            setDirty();
+        }
+        return own;
+    }
+
+    public boolean isRetired(UUID id)   { return retired.contains(id); }
+    public boolean isActivated(UUID id) { return activated.contains(id); }
+    public void    activate(UUID id)    { if (activated.add(id)) setDirty(); }
+    public boolean isPinned(UUID id)    { return pinned.contains(id); }
+    public void    pin(UUID id)         { if (pinned.add(id)) setDirty(); }
 
     private static final Codec<ShopManager> CODEC = new Codec<ShopManager>() {
         @Override
@@ -145,6 +178,7 @@ public class ShopManager extends SavedData {
     public void removeNpcEntity(String ownerName, MinecraftServer server) {
         UUID npcId = npcIds.get(ownerName);
         if (npcId == null) return;
+        retired.add(npcId);
         for (ServerLevel level : server.getAllLevels()) {
             var entity = level.getEntity(npcId);
             if (entity instanceof Villager villager) villager.discard();
@@ -168,7 +202,23 @@ public class ShopManager extends SavedData {
             npcMap.put(k, e);
         });
         nbt.put("npcs", npcMap);
+        nbt.putString("activated", join(activated));
+        nbt.putString("pinned", join(pinned));
+        nbt.putString("retired", join(retired));
+        ListTag sales = new ListTag();
+        sales.addAll(missedSales);
+        nbt.put("sales", sales);
         return nbt;
+    }
+
+    private static String join(Set<UUID> ids) {
+        return String.join(",", ids.stream().map(UUID::toString).toList());
+    }
+
+    private static void readIds(String text, Set<UUID> into) {
+        for (String id : text.split(",")) {
+            if (!id.isEmpty()) into.add(UUID.fromString(id));
+        }
     }
 
     private static ShopManager fromNbtInternal(CompoundTag nbt, HolderLookup.Provider registries) {
@@ -189,6 +239,11 @@ public class ShopManager extends SavedData {
                 m.npcIds.put(k, new UUID(most, least));
             }
         }
+        readIds(nbt.getString("activated").orElse(""), m.activated);
+        readIds(nbt.getString("pinned").orElse(""), m.pinned);
+        readIds(nbt.getString("retired").orElse(""), m.retired);
+        ListTag sales = nbt.getList("sales").orElseGet(ListTag::new);
+        for (int i = 0; i < sales.size(); i++) sales.getCompound(i).ifPresent(m.missedSales::add);
         return m;
     }
 }

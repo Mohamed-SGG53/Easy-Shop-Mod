@@ -81,6 +81,25 @@ public final class ModPackets {
     public static final CustomPacketPayload.Type<CreateShopFromListPayload> CREATE_SHOP_FROM_LIST_ID = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("shopmod", "create_shop_from_list"));
     public static final CustomPacketPayload.Type<ToggleShopMovePayload> TOGGLE_SHOP_MOVE_ID = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("shopmod", "toggle_shop_move"));
 
+    // C2S - shops screen and inventory button actions
+    public static final CustomPacketPayload.Type<ShopActionPayload> SHOP_ACTION_ID = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("shopmod", "shop_action"));
+    public record ShopActionPayload(int action) implements CustomPacketPayload {
+        public static final int LIST = 0, CLOSE = 1, OPEN = 2, RECOVER = 3, DELETE = 4;
+        public static final StreamCodec<FriendlyByteBuf, ShopActionPayload> CODEC = StreamCodec.of(
+            (buf, v) -> buf.writeVarInt(v.action()),
+            buf -> new ShopActionPayload(buf.readVarInt()));
+        @Override public CustomPacketPayload.Type<ShopActionPayload> type() { return SHOP_ACTION_ID; }
+    }
+
+    // S2C - whether this player has the inventory button
+    public static final CustomPacketPayload.Type<ShopStatePayload> SHOP_STATE_ID = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("shopmod", "shop_state"));
+    public record ShopStatePayload(boolean pinned) implements CustomPacketPayload {
+        public static final StreamCodec<FriendlyByteBuf, ShopStatePayload> CODEC = StreamCodec.of(
+            (buf, v) -> buf.writeBoolean(v.pinned()),
+            buf -> new ShopStatePayload(buf.readBoolean()));
+        @Override public CustomPacketPayload.Type<ShopStatePayload> type() { return SHOP_STATE_ID; }
+    }
+
     // Shop entry info for the list
     public record ShopEntryInfo(String ownerName, long uuidMost, long uuidLeast, int offerCount) {}
 
@@ -93,7 +112,9 @@ public final class ModPackets {
         boolean playerHasShop,
         String playerName,
         long playerUuidMost,
-        long playerUuidLeast
+        long playerUuidLeast,
+        boolean ownOpen,
+        boolean hasRecovery
     ) implements CustomPacketPayload {
         public static final StreamCodec<FriendlyByteBuf, OpenShopsListPayload> CODEC = StreamCodec.of(
             (buf, value) -> {
@@ -108,6 +129,8 @@ public final class ModPackets {
                 buf.writeUtf(value.playerName());
                 buf.writeLong(value.playerUuidMost());
                 buf.writeLong(value.playerUuidLeast());
+                buf.writeBoolean(value.ownOpen());
+                buf.writeBoolean(value.hasRecovery());
             },
             buf -> {
                 int size = buf.readVarInt();
@@ -125,7 +148,9 @@ public final class ModPackets {
                     buf.readBoolean(),
                     buf.readUtf(),
                     buf.readLong(),
-                    buf.readLong()
+                    buf.readLong(),
+                    buf.readBoolean(),
+                    buf.readBoolean()
                 );
             }
         );
@@ -381,13 +406,26 @@ public final class ModPackets {
         @Override public CustomPacketPayload.Type<UploadSkinPayload> type() { return UPLOAD_SKIN_ID; }
     }
 
-    public record RequestSkinsPayload(long uuidMost, long uuidLeast) implements CustomPacketPayload {
+    /** knownSkins: owner UUID -> SkinData.hash of the copy this client already has. */
+    public record RequestSkinsPayload(long uuidMost, long uuidLeast, java.util.Map<java.util.UUID, Long> knownSkins) implements CustomPacketPayload {
         public static final StreamCodec<FriendlyByteBuf, RequestSkinsPayload> CODEC = StreamCodec.of(
             (buf, v) -> {
                 buf.writeLong(v.uuidMost());
                 buf.writeLong(v.uuidLeast());
+                buf.writeVarInt(v.knownSkins().size());
+                v.knownSkins().forEach((uuid, hash) -> {
+                    buf.writeLong(uuid.getMostSignificantBits());
+                    buf.writeLong(uuid.getLeastSignificantBits());
+                    buf.writeLong(hash);
+                });
             },
-            buf -> new RequestSkinsPayload(buf.readLong(), buf.readLong())
+            buf -> {
+                long most = buf.readLong(), least = buf.readLong();
+                int count = Math.min(buf.readVarInt(), com.example.shopmod.data.SkinData.MAX_KNOWN);
+                java.util.Map<java.util.UUID, Long> known = new java.util.HashMap<>();
+                for (int i = 0; i < count; i++) known.put(new java.util.UUID(buf.readLong(), buf.readLong()), buf.readLong());
+                return new RequestSkinsPayload(most, least, known);
+            }
         );
         @Override public CustomPacketPayload.Type<RequestSkinsPayload> type() { return REQUEST_SKINS_ID; }
     }

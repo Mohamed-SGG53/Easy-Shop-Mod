@@ -1,2 +1,23 @@
 {
+  "item.shopmod.market_stall": "Market Stall",
+  "message.shopmod.need_item": "§cCraft a Market Stall and right-click it first.",
+  "message.shopmod.created": "§aShop created: §e%s's Shop",
+  "message.shopmod.button_added": "§7The Market Stall is now a button in your inventory.",
+  "message.shopmod.closed_for_buyers": "§cThis shop is closed right now.",
+  "message.shopmod.opened": "§aYour shop is open.",
+  "message.shopmod.open_failed": "§cCould not open the shop here.",
+  "shopmod.list.open_shop": "Open Shop",
+  "shopmod.list.close_shop": "Close Shop",
+  "shopmod.list.recover": "Click to recover your items",
+  "shopmod.list.closed_tag": "(closed)",
+  "shopmod.button.tooltip": "Shops",
+  "shopmod.list.delete": "Delete",
+  "shopmod.list.confirm_delete": "Sure?",
+  "message.shopmod.delete_has_offers": "§cRemove all your offers before deleting the shop.",
+  "message.shopmod.deleted": "§aYour shop was deleted.",
+  "message.shopmod.sold": "§a%s bought §e%s x%s§a from your shop for §e%s x%s",
+  "message.shopmod.missed_sales": "§6While you were away:",
+  "shopmod.list.search": "Search by player name",
+  "shopmod.list.create_short": "Create",
+  "shopmod.list.recover_short": "Recover"
 }

@@ -1,0 +1,23 @@
+{
+  "item.shopmod.market_stall": "Puesto de mercado",
+  "message.shopmod.need_item": "§cPrimero fabrica un puesto de mercado y úsalo con clic derecho.",
+  "message.shopmod.created": "§aTienda creada: §eTienda de %s",
+  "message.shopmod.button_added": "§7El puesto de mercado ahora es un botón en tu inventario.",
+  "message.shopmod.closed_for_buyers": "§cEsta tienda está cerrada ahora.",
+  "message.shopmod.opened": "§aTu tienda está abierta.",
+  "message.shopmod.open_failed": "§cNo se pudo abrir la tienda aquí.",
+  "shopmod.list.open_shop": "Abrir tienda",
+  "shopmod.list.close_shop": "Cerrar tienda",
+  "shopmod.list.recover": "Clic para recuperar tus objetos",
+  "shopmod.list.closed_tag": "(cerrada)",
+  "shopmod.button.tooltip": "Tiendas",
+  "shopmod.list.delete": "Borrar",
+  "shopmod.list.confirm_delete": "¿Seguro?",
+  "message.shopmod.delete_has_offers": "§cQuita todas tus ofertas antes de borrar la tienda.",
+  "message.shopmod.deleted": "§aTu tienda fue borrada.",
+  "message.shopmod.sold": "§a%s compró §e%s x%s§a en tu tienda por §e%s x%s",
+  "message.shopmod.missed_sales": "§6Mientras no estabas:",
+  "shopmod.list.search": "Buscar por jugador",
+  "shopmod.list.create_short": "Crear",
+  "shopmod.list.recover_short": "Recuperar"
+}

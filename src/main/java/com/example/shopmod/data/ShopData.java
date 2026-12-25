@@ -62,6 +62,25 @@ public class ShopData {
     public void setOwnerUuid(UUID uuid){ this.ownerUuid = uuid; }
     public List<ShopTrade> getTrades() { return trades; }
     public List<ItemStack> getStorage() { return storage; }
+    // Where the villager last stood, so that reopening a closed shop puts it back
+    private String npcDimension = "";
+    private double npcX, npcY, npcZ;
+    private float npcYaw;
+
+    public String getNpcDimension() { return npcDimension; }
+    public double getNpcX() { return npcX; }
+    public double getNpcY() { return npcY; }
+    public double getNpcZ() { return npcZ; }
+    public float  getNpcYaw() { return npcYaw; }
+
+    public void setNpcLocation(String dimension, double x, double y, double z, float yaw) {
+        npcDimension = dimension;
+        npcX = x;
+        npcY = y;
+        npcZ = z;
+        npcYaw = yaw;
+    }
+
     public boolean isShopMoveEnabled() { return shopMoveEnabled; }
     public void setShopMoveEnabled(boolean enabled) { this.shopMoveEnabled = enabled; }
 
@@ -112,6 +131,11 @@ public class ShopData {
         }
         nbt.put("storage", storageList);
         nbt.putBoolean("shop_move_enabled", shopMoveEnabled);
+        nbt.putString("npc_dim", npcDimension);
+        nbt.putDouble("npc_x", npcX);
+        nbt.putDouble("npc_y", npcY);
+        nbt.putDouble("npc_z", npcZ);
+        nbt.putFloat("npc_yaw", npcYaw);
 
         return nbt;
     }
@@ -120,6 +144,11 @@ public class ShopData {
         String owner = nbt.getString("owner").orElse("unknown");
         ShopData data = new ShopData(owner);
         data.shopMoveEnabled = nbt.getBoolean("shop_move_enabled").orElse(false);
+        data.npcDimension = nbt.getString("npc_dim").orElse("");
+        data.npcX = nbt.getDouble("npc_x").orElse(0.0);
+        data.npcY = nbt.getDouble("npc_y").orElse(0.0);
+        data.npcZ = nbt.getDouble("npc_z").orElse(0.0);
+        data.npcYaw = nbt.getFloat("npc_yaw").orElse(0f);
 
         long uuidMost = nbt.getLong("owner_uuid_most").orElse(0L);
         long uuidLeast = nbt.getLong("owner_uuid_least").orElse(0L);

@@ -27,6 +27,9 @@ public final class ClientPacketHandler {
 
     public static void register() {
 
+        ClientPlayNetworking.registerGlobalReceiver(ModPackets.SHOP_STATE_ID,
+            (payload, ctx) -> ctx.client().execute(() -> InventoryShopButton.pinned = payload.pinned()));
+
         ClientPlayNetworking.registerGlobalReceiver(ModPackets.OPEN_SHOPS_LIST_ID,
             (payload, ctx) -> {
                 // Populate navigation holder with shop list
@@ -132,13 +135,7 @@ public final class ClientPacketHandler {
             (payload, ctx) -> {
                 UUID uuid = new UUID(payload.uuidMost(), payload.uuidLeast());
                 byte[] pngData = payload.pngData();
-                // Save to disk in background thread
-                new Thread("ShopMod-SkinSave") {
-                    @Override
-                    public void run() {
-                        SkinHelper.saveOtherSkin(uuid, pngData);
-                    }
-                }.start();
+                if (com.example.shopmod.data.SkinData.isValid(pngData)) SkinHelper.saveOtherSkin(uuid, pngData);
             });
 
         // ==================== Recovery System Receivers ====================
