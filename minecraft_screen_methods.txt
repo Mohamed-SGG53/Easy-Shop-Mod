@@ -1,0 +1,13 @@
+minecraft_methods.txt:  public final net.minecraft.client.gui.components.debug.DebugScreenEntryList debugEntries;
+minecraft_methods.txt:  public net.minecraft.client.gui.screens.worldselection.WorldOpenFlows createWorldOpenFlows();
+minecraft_methods.txt:  public void disconnectWithSavingScreen();
+minecraft_methods.txt:  public void disconnectWithProgressScreen();
+minecraft_methods.txt:  public void disconnectWithProgressScreen(boolean);
+minecraft_methods.txt:  public void disconnect(net.minecraft.client.gui.screens.Screen, boolean);
+minecraft_methods.txt:  public void disconnect(net.minecraft.client.gui.screens.Screen, boolean, boolean);
+minecraft_methods.txt:  public void clearClientLevel(net.minecraft.client.gui.screens.Screen);
+minecraft_methods.txt:  public void setScreenAndShow(net.minecraft.client.gui.screens.Screen);
+minecraft_methods.txt:  public net.minecraft.network.chat.Component grabPanoramixScreenshot(java.io.File);
+minecraft_methods.txt:  public net.minecraft.client.gui.screens.social.PlayerSocialManager getPlayerSocialManager();
+minecraft_methods.txt:  public net.minecraft.client.gui.components.DebugScreenOverlay getDebugOverlay();
+minecraft_methods.txt:  public boolean canInterruptScreen();

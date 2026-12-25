@@ -1,0 +1,23 @@
+{
+  "item.shopmod.market_stall": "市場の屋台",
+  "message.shopmod.need_item": "§cまず市場の屋台を作って右クリックしてください。",
+  "message.shopmod.created": "§aショップを作成しました: §e%sのショップ",
+  "message.shopmod.button_added": "§7市場の屋台はインベントリのボタンになりました。",
+  "message.shopmod.closed_for_buyers": "§cこのショップは現在閉店中です。",
+  "message.shopmod.opened": "§aショップを開店しました。",
+  "message.shopmod.open_failed": "§cここではショップを開けません。",
+  "shopmod.list.open_shop": "開店する",
+  "shopmod.list.close_shop": "閉店する",
+  "shopmod.list.recover": "クリックしてアイテムを回収",
+  "shopmod.list.closed_tag": "(閉店中)",
+  "shopmod.button.tooltip": "ショップ",
+  "shopmod.list.delete": "削除",
+  "shopmod.list.confirm_delete": "本当に？",
+  "message.shopmod.delete_has_offers": "§cショップを削除する前にすべての出品を取り下げてください。",
+  "message.shopmod.deleted": "§aショップを削除しました。",
+  "message.shopmod.sold": "§a%sがあなたのショップで§e%s x%s§aを§e%s x%s§aで購入しました",
+  "message.shopmod.missed_sales": "§6不在の間の売上：",
+  "shopmod.list.search": "プレイヤー名で検索",
+  "shopmod.list.create_short": "作成",
+  "shopmod.list.recover_short": "回収"
+}
