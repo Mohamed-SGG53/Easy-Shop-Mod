@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "R": "minecraft:red_wool",
+    "W": "minecraft:white_wool",
+    "S": "minecraft:stick",
+    "C": "minecraft:chest",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "RWR",
+    "SCS",
+    "PPP"
+  ],
+  "result": {
+    "id": "shopmod:market_stall"
+  }
+}

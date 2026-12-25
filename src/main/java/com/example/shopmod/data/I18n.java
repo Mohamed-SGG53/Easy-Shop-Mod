@@ -91,7 +91,7 @@ public class I18n {
 
         EN.put("shoplist.title", "Shops List");
         EN.put("shoplist.create", "Create Your Shop");
-        EN.put("shoplist.open", "Open");
+        EN.put("shoplist.open", "Enter");
         EN.put("shoplist.close", "Close");
         EN.put("shoplist.empty", "No shops yet");
         EN.put("shoplist.count", "%d Shops");
@@ -100,6 +100,7 @@ public class I18n {
         EN.put("shoplist.offer_plural", "(%d Offers)");
 
         EN.put("msg.shop_created", "\u00a7aShop created: \u00a7e%s's Shop \u00a7a\u00a7r");
+        EN.put("msg.no_ground", "\u00a7cYou cannot create a shop over lava or the void.");
         EN.put("msg.shop_exists", "\u00a7cYou already have a shop! Use \u00a7e/shop close \u00a7cto remove it first.");
         EN.put("msg.shop_closed", "\u00a7aShop closed successfully! \u00a77(Your items are saved)");
         EN.put("msg.shop_not_found", "\u00a7cYour shop NPC was not found. Use \u00a7a/shop create \u00a7cto create it again. \u00a77Your offers are still saved.");
@@ -202,7 +203,7 @@ public class I18n {
 
         AR.put("shoplist.title", "قائمة المتاجر");
         AR.put("shoplist.create", "أنشئ متجرك");
-        AR.put("shoplist.open", "فتح");
+        AR.put("shoplist.open", "دخول");
         AR.put("shoplist.close", "إغلاق");
         AR.put("shoplist.empty", "لا توجد متاجر بعد");
         AR.put("shoplist.count", "%d متاجر");
@@ -211,6 +212,7 @@ public class I18n {
         AR.put("shoplist.offer_plural", "(%d عروض)");
 
         AR.put("msg.shop_created", "\u00a7aتم إنشاء المتجر: \u00a7eمتجر %s \u00a7a\u00a7r");
+        AR.put("msg.no_ground", "\u00a7cلا يمكنك إنشاء متجر فوق اللافا أو الفراغ.");
         AR.put("msg.shop_exists", "\u00a7cلديك متجر بالفعل! استخدم \u00a7e/shop close \u00a7cلإزالته أولاً.");
         AR.put("msg.shop_closed", "\u00a7aتم إغلاق المتجر بنجاح! \u00a77(تم حفظ عناصرك)");
         AR.put("msg.shop_not_found", "\u00a7cلم يتم العثور على NPC المتجر الخاص بك. استخدم \u00a7a/shop create \u00a7cلإنشائه مرة أخرى. \u00a77عروضك محفوظة.");
@@ -313,7 +315,7 @@ public class I18n {
 
         ZH.put("shoplist.title", "商店列表");
         ZH.put("shoplist.create", "创建你的商店");
-        ZH.put("shoplist.open", "打开");
+        ZH.put("shoplist.open", "进入");
         ZH.put("shoplist.close", "关闭");
         ZH.put("shoplist.empty", "还没有商店");
         ZH.put("shoplist.count", "%d 个商店");
@@ -424,7 +426,7 @@ public class I18n {
 
         JA.put("shoplist.title", "ショップリスト");
         JA.put("shoplist.create", "ショップを作成");
-        JA.put("shoplist.open", "開く");
+        JA.put("shoplist.open", "入る");
         JA.put("shoplist.close", "閉じる");
         JA.put("shoplist.empty", "まだショップがありません");
         JA.put("shoplist.count", "%d 個のショップ");
@@ -535,7 +537,7 @@ public class I18n {
 
         KO.put("shoplist.title", "상점 목록");
         KO.put("shoplist.create", "상점 만들기");
-        KO.put("shoplist.open", "열기");
+        KO.put("shoplist.open", "입장");
         KO.put("shoplist.close", "닫기");
         KO.put("shoplist.empty", "아직 상점이 없습니다");
         KO.put("shoplist.count", "%d개 상점");
@@ -646,7 +648,7 @@ public class I18n {
 
         ES.put("shoplist.title", "Lista de Tiendas");
         ES.put("shoplist.create", "Crear Tu Tienda");
-        ES.put("shoplist.open", "Abrir");
+        ES.put("shoplist.open", "Entrar");
         ES.put("shoplist.close", "Cerrar");
         ES.put("shoplist.empty", "Sin tiendas aun");
         ES.put("shoplist.count", "%d Tiendas");
@@ -757,7 +759,7 @@ public class I18n {
 
         PT.put("shoplist.title", "Lista de Lojas");
         PT.put("shoplist.create", "Criar Sua Loja");
-        PT.put("shoplist.open", "Abrir");
+        PT.put("shoplist.open", "Entrar");
         PT.put("shoplist.close", "Fechar");
         PT.put("shoplist.empty", "Nenhuma loja ainda");
         PT.put("shoplist.count", "%d Lojas");
@@ -868,7 +870,7 @@ public class I18n {
 
         RU.put("shoplist.title", "Spisok magazinov");
         RU.put("shoplist.create", "Sozdat svoi magazin");
-        RU.put("shoplist.open", "Otkryt");
+        RU.put("shoplist.open", "Voiti");
         RU.put("shoplist.close", "Zakryt");
         RU.put("shoplist.empty", "Poka net magazinov");
         RU.put("shoplist.count", "%d magazinov");
@@ -979,7 +981,7 @@ public class I18n {
 
         DE.put("shoplist.title", "Shop-Liste");
         DE.put("shoplist.create", "Erstelle deinen Shop");
-        DE.put("shoplist.open", "Oeffnen");
+        DE.put("shoplist.open", "Betreten");
         DE.put("shoplist.close", "Schliessen");
         DE.put("shoplist.empty", "Noch keine Shops");
         DE.put("shoplist.count", "%d Shops");
@@ -1090,7 +1092,7 @@ public class I18n {
 
         FR.put("shoplist.title", "Liste des Boutiques");
         FR.put("shoplist.create", "Creer Votre Boutique");
-        FR.put("shoplist.open", "Ouvrir");
+        FR.put("shoplist.open", "Entrer");
         FR.put("shoplist.close", "Fermer");
         FR.put("shoplist.empty", "Pas encore de boutiques");
         FR.put("shoplist.count", "%d Boutiques");

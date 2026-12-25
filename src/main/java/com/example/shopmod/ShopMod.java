@@ -1,11 +1,16 @@
 package com.example.shopmod;
 
+import com.example.shopmod.entity.ShopPlacement;
+import com.example.shopmod.item.ShopItems;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.BlockPos;
 import com.example.shopmod.command.ShopCommand;
 import com.example.shopmod.data.I18n;
 import com.example.shopmod.data.PlayerSkinStore;
 import com.example.shopmod.data.RecoveryData;
 import com.example.shopmod.data.ShopData;
 import com.example.shopmod.data.ShopManager;
+import com.example.shopmod.data.SkinData;
 import com.example.shopmod.network.ModPackets;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -14,7 +19,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +35,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -44,6 +50,7 @@ public class ShopMod implements ModInitializer {
     @Override
     public void onInitialize() {
         LOGGER.info("ShopMod initializing...");
+        ShopItems.register();
 
         PayloadTypeRegistry.clientboundPlay().register(ModPackets.OPEN_OWNER_ID,   ModPackets.OpenOwnerPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ModPackets.OPEN_BUYER_ID,   ModPackets.OpenBuyerPayload.CODEC);
@@ -71,6 +78,16 @@ public class ShopMod implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(ModPackets.OPEN_RECOVERY_ID, ModPackets.OpenRecoveryPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ModPackets.RECOVERY_DATA_ID, ModPackets.RecoveryDataPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ModPackets.CLAIM_RECOVERY_ITEM_ID, ModPackets.ClaimRecoveryItemPayload.CODEC);
+
+        PayloadTypeRegistry.serverboundPlay().register(ModPackets.SHOP_ACTION_ID, ModPackets.ShopActionPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ModPackets.SHOP_STATE_ID, ModPackets.ShopStatePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ModPackets.SHOP_ACTION_ID,
+            (payload, ctx) -> ctx.server().execute(() -> ShopService.handleAction(ctx.player(), payload.action())));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+            server.execute(() -> {
+                ShopService.sendState(handler.getPlayer());
+                ShopService.deliverMissedSales(handler.getPlayer());
+            }));
 
         CommandRegistrationCallback.EVENT.register(ShopCommand::register);
         registerServerPackets();
@@ -109,9 +126,11 @@ public class ShopMod implements ModInitializer {
                 double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
                 if (dist >= 25.0) {
-                    villager.teleportTo(
-                        ownerPlayer.getX() + 2, ownerPlayer.getY(), ownerPlayer.getZ() + 2
-                    );
+                    double x = ownerPlayer.getX() + 2, z = ownerPlayer.getZ() + 2;
+                    OptionalDouble ground = ShopPlacement.groundY(
+                        (ServerLevel) villager.level(), BlockPos.containing(x, ownerPlayer.getY(), z));
+                    if (ground.isEmpty()) continue;
+                    villager.teleportTo(x, ground.getAsDouble(), z);
                     villager.setYRot(ownerPlayer.getYRot());
                     villager.setXRot(0);
                     villager.setYHeadRot(ownerPlayer.getYRot());
@@ -293,6 +312,11 @@ public class ShopMod implements ModInitializer {
                     ShopManager mgr = ShopManager.get(ctx.server());
                     ShopData data = mgr.get(owner);
                     if (data == null) return;
+                    if (!player.getName().getString().equals(owner) && !ShopService.isOpen(mgr, owner)) {
+                        player.sendSystemMessage(Component.translatable("message.shopmod.closed_for_buyers"));
+                        sendShopsList(player);
+                        return;
+                    }
                     List<ShopData.ShopTrade> trades = data.getTrades();
                     if (index < 0 || index >= trades.size()) return;
                     ShopData.ShopTrade trade = trades.get(index);
@@ -323,6 +347,7 @@ public class ShopMod implements ModInitializer {
                     data.removeTrade(index);
                     player.inventoryMenu.broadcastChanges();
                     mgr.setDirty();
+                    ShopService.notifySale(ctx.server(), owner, player.getName().getString(), trade.sellItem, trade.buyItem);
 
                     player.sendSystemMessage(Component.literal(
                         I18n.get("msg.trade_success", rewardName + " x" + rewardCount)));
@@ -408,45 +433,14 @@ public class ShopMod implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.CREATE_SHOP_FROM_LIST_ID,
             (payload, ctx) -> ctx.server().execute(() -> {
                 ServerPlayer player = ctx.player();
-                String playerName = player.getName().getString();
+                if (!ShopService.requireActivated(player)) return;
                 ShopManager mgr = ShopManager.get(ctx.server());
 
-                if (mgr.hasNpc(playerName)) {
+                if (mgr.hasNpc(player.getName().getString())) {
                     player.sendSystemMessage(Component.literal(I18n.get("msg.shop_exists")));
                     return;
                 }
-
-                ServerLevel world = (ServerLevel) player.level();
-                @SuppressWarnings("unchecked")
-                EntityType<Villager> villagerType = (EntityType<Villager>) BuiltInRegistries.ENTITY_TYPE.get(Identifier.fromNamespaceAndPath("minecraft", "villager")).orElseThrow().value();
-                Villager npc = villagerType.spawn(
-                    world,
-                    player.blockPosition().relative(player.getDirection()),
-                    EntitySpawnReason.COMMAND
-                );
-
-                if (npc != null) {
-                    npc.setCustomName(Component.literal(playerName + "'s Shop"));
-                    npc.setCustomNameVisible(true);
-                    npc.setNoAi(true);
-                    // Invulnerability handled by EntityInvulnerableMixin
-
-                    double dx = player.getX() - npc.getX();
-                    double dz = player.getZ() - npc.getZ();
-                    float yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0f;
-                    npc.setYRot(yaw);
-                    npc.setYHeadRot(yaw);
-
-                    mgr.setNpcId(playerName, npc.getUUID());
-                    ShopData data = mgr.getOrCreate(playerName);
-                    data.setOwnerUuid(player.getUUID());
-                    mgr.setDirty();
-
-                    player.sendSystemMessage(Component.literal(I18n.get("msg.shop_created", playerName)));
-                    sendShopsList(player);
-                } else {
-                    player.sendSystemMessage(Component.literal("Failed to spawn shop NPC"));
-                }
+                if (ShopService.create(player)) sendShopsList(player);
             }));
 
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.TOGGLE_SHOP_MOVE_ID,
@@ -487,67 +481,57 @@ public class ShopMod implements ModInitializer {
         // C2S: Player uploads their skin PNG to server
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.UPLOAD_SKIN_ID,
             (payload, ctx) -> {
-                UUID uuid = new UUID(payload.uuidMost(), payload.uuidLeast());
                 byte[] pngData = payload.pngData();
                 ctx.server().execute(() -> {
-                    if (pngData != null && pngData.length > 0) {
-                        PlayerSkinStore.saveSkin(uuid, pngData);
-                        LOGGER.info("[ShopMod] Received skin from {} ({} bytes)", uuid, pngData.length);
+                    // Always file the skin under the sender's server-side UUID (works in offline mode too)
+                    UUID uuid = ctx.player().getUUID();
+                    if (!SkinData.isValid(pngData)) return;
+                    if (Arrays.equals(pngData, PlayerSkinStore.getSkin(uuid))) return;
 
-                        // Broadcast the updated skin to all OTHER online players
-                        for (ServerPlayer onlinePlayer : ctx.server().getPlayerList().getPlayers()) {
-                            if (!onlinePlayer.getUUID().equals(uuid)) {
-                                ServerPlayNetworking.send(onlinePlayer, new ModPackets.SkinDataPayload(
-                                    payload.uuidMost(), payload.uuidLeast(), pngData
-                                ));
-                            }
+                    PlayerSkinStore.saveSkin(uuid, pngData);
+
+                    // Broadcast the updated skin to all OTHER online players
+                    for (ServerPlayer onlinePlayer : ctx.server().getPlayerList().getPlayers()) {
+                        if (!onlinePlayer.getUUID().equals(uuid)
+                            && ServerPlayNetworking.canSend(onlinePlayer, ModPackets.SKIN_DATA_ID)) {
+                            ServerPlayNetworking.send(onlinePlayer, new ModPackets.SkinDataPayload(
+                                uuid.getMostSignificantBits(), uuid.getLeastSignificantBits(), pngData));
                         }
                     }
                 });
             });
 
-        // C2S: Player requests all other players' skins
+        // C2S: Player requests the skins they are missing or that have changed
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.REQUEST_SKINS_ID,
-            (payload, ctx) -> {
-                UUID requesterUuid = new UUID(payload.uuidMost(), payload.uuidLeast());
-                ctx.server().execute(() -> {
-                    MinecraftServer server = ctx.server();
-                    Path skinsDir = PlayerSkinStore.getSkinsDir();
-
-                    // Send all skins from server storage (except the requester's own)
-                    try {
-                        if (Files.exists(skinsDir)) {
-                            for (java.nio.file.Path skinFile : Files.list(skinsDir).toArray(java.nio.file.Path[]::new)) {
-                                String fileName = skinFile.getFileName().toString();
-                                if (!fileName.endsWith(".png")) continue;
-
-                                // Parse UUID from filename
-                                String uuidStr = fileName.substring(0, fileName.length() - 4);
-                                try {
-                                    UUID skinUuid = UUID.fromString(uuidStr);
-                                    // Skip the requester's own skin
-                                    if (skinUuid.equals(requesterUuid)) continue;
-
-                                    byte[] data = Files.readAllBytes(skinFile);
-                                    if (data != null && data.length > 0) {
-                                        ServerPlayNetworking.send(ctx.player(), new ModPackets.SkinDataPayload(
-                                            skinUuid.getMostSignificantBits(),
-                                            skinUuid.getLeastSignificantBits(),
-                                            data
-                                        ));
-                                    }
-                                } catch (IllegalArgumentException ignored) {
-                                    // Not a valid UUID file, skip
-                                }
-                            }
+            (payload, ctx) -> ctx.server().execute(() -> {
+                ServerPlayer player = ctx.player();
+                int sent = 0;
+                try (var skinFiles = Files.list(PlayerSkinStore.getSkinsDir())) {
+                    for (Path skinFile : skinFiles.toList()) {
+                        String fileName = skinFile.getFileName().toString();
+                        if (!fileName.endsWith(".png")) continue;
+                        UUID skinUuid;
+                        try {
+                            skinUuid = UUID.fromString(fileName.substring(0, fileName.length() - 4));
+                        } catch (IllegalArgumentException ignored) {
+                            continue; // Not a skin file
                         }
-                    } catch (Exception e) {
-                        LOGGER.warn("[ShopMod] Error sending skins to {}: {}", requesterUuid, e.getMessage());
-                    }
+                        if (skinUuid.equals(player.getUUID())) continue;
 
-                    LOGGER.info("[ShopMod] Sent all available skins to {}", requesterUuid);
-                });
-            });
+                        byte[] data = PlayerSkinStore.getSkin(skinUuid);
+                        if (!SkinData.isValid(data)) continue;
+                        Long known = payload.knownSkins().get(skinUuid);
+                        if (known != null && known == SkinData.hash(data)) continue;
+
+                        ServerPlayNetworking.send(player, new ModPackets.SkinDataPayload(
+                            skinUuid.getMostSignificantBits(), skinUuid.getLeastSignificantBits(), data));
+                        sent++;
+                    }
+                } catch (Exception e) {
+                    LOGGER.warn("[ShopMod] Error sending skins to {}: {}", player.getUUID(), e.getMessage());
+                }
+                LOGGER.info("[ShopMod] Sent {} skin(s) to {}", sent, player.getUUID());
+            }));
 
         // ==================== Recovery System Packets ====================
 
@@ -601,6 +585,11 @@ public class ShopMod implements ModInitializer {
     public static void sendOpenBuyer(ServerPlayer player, String owner) {
         MinecraftServer server = player.createCommandSourceStack().getServer();
         ShopManager mgr = ShopManager.get(server);
+        // Nobody but the owner can get into a closed (or deleted) shop
+        if (!player.getName().getString().equals(owner) && !ShopService.isOpen(mgr, owner)) {
+            player.sendSystemMessage(Component.translatable("message.shopmod.closed_for_buyers"));
+            return;
+        }
         ShopData data   = mgr.getOrCreate(owner);
         if (data.getOwnerUuid() == null) {
             ServerPlayer ownerPlayer = server.getPlayerList().getPlayer(owner);
@@ -622,7 +611,7 @@ public class ShopMod implements ModInitializer {
             orderedOwners.add(playerName);
         }
         for (String o : owners) {
-            if (!o.equals(playerName)) {
+            if (!o.equals(playerName) && ShopService.isOpen(mgr, o)) {
                 orderedOwners.add(o);
             }
         }
@@ -655,18 +644,16 @@ public class ShopMod implements ModInitializer {
         }
 
         for (String owner : owners) {
-            if (owner.equals(playerName)) continue;
+            if (owner.equals(playerName) || !ShopService.isOpen(mgr, owner)) continue;
             ShopData d = mgr.get(owner);
             UUID uuid = null;
             if (d != null) {
                 uuid = d.getOwnerUuid();
-                if (uuid == null) {
-                    ServerPlayer ownerPlayer = server.getPlayerList().getPlayer(owner);
-                    if (ownerPlayer != null) {
-                        d.setOwnerUuid(ownerPlayer.getUUID());
-                        mgr.setDirty();
-                        uuid = ownerPlayer.getUUID();
-                    }
+                ServerPlayer ownerPlayer = server.getPlayerList().getPlayer(owner);
+                if (ownerPlayer != null && !ownerPlayer.getUUID().equals(uuid)) {
+                    uuid = ownerPlayer.getUUID();
+                    d.setOwnerUuid(uuid);
+                    mgr.setDirty();
                 }
             }
             shopEntries.add(new ModPackets.ShopEntryInfo(
@@ -683,7 +670,9 @@ public class ShopMod implements ModInitializer {
                 playerHasShop,
                 playerName,
                 player.getUUID().getMostSignificantBits(),
-                player.getUUID().getLeastSignificantBits()
+                player.getUUID().getLeastSignificantBits(),
+                ShopService.isOpen(mgr, playerName),
+                ShopService.hasRecovery(player)
             ));
     }
 

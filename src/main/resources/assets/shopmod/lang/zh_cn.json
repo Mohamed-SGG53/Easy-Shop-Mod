@@ -1,0 +1,23 @@
+{
+  "item.shopmod.market_stall": "集市摊位",
+  "message.shopmod.need_item": "§c请先合成集市摊位并右键使用。",
+  "message.shopmod.created": "§a商店已创建: §e%s的商店",
+  "message.shopmod.button_added": "§7集市摊位现在是物品栏中的一个按钮。",
+  "message.shopmod.closed_for_buyers": "§c该商店目前已关闭。",
+  "message.shopmod.opened": "§a你的商店已开业。",
+  "message.shopmod.open_failed": "§c无法在此处开店。",
+  "shopmod.list.open_shop": "开启商店",
+  "shopmod.list.close_shop": "关闭商店",
+  "shopmod.list.recover": "点击取回你的物品",
+  "shopmod.list.closed_tag": "(已关闭)",
+  "shopmod.button.tooltip": "商店",
+  "shopmod.list.delete": "删除",
+  "shopmod.list.confirm_delete": "确定？",
+  "message.shopmod.delete_has_offers": "§c删除商店前请先移除所有报价。",
+  "message.shopmod.deleted": "§a你的商店已删除。",
+  "message.shopmod.sold": "§a%s 从你的商店购买了 §e%s x%s§a，支付了 §e%s x%s",
+  "message.shopmod.missed_sales": "§6你离开期间：",
+  "shopmod.list.search": "按玩家名搜索",
+  "shopmod.list.create_short": "创建",
+  "shopmod.list.recover_short": "取回"
+}

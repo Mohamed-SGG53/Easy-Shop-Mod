@@ -1,0 +1,23 @@
+{
+  "item.shopmod.market_stall": "كشك السوق",
+  "message.shopmod.need_item": "§cاصنع كشك السوق واضغط به بالزر الأيمن أولاً.",
+  "message.shopmod.created": "§aتم إنشاء المتجر: §eمتجر %s",
+  "message.shopmod.button_added": "§7أصبح كشك السوق زراً ثابتاً في حقيبتك.",
+  "message.shopmod.closed_for_buyers": "§cهذا المتجر مغلق حالياً.",
+  "message.shopmod.opened": "§aتم فتح متجرك.",
+  "message.shopmod.open_failed": "§cتعذر فتح المتجر هنا.",
+  "shopmod.list.open_shop": "فتح المتجر",
+  "shopmod.list.close_shop": "إغلاق المتجر",
+  "shopmod.list.recover": "اضغط لاسترجاع أغراضك",
+  "shopmod.list.closed_tag": "(مغلق)",
+  "shopmod.button.tooltip": "المتاجر",
+  "shopmod.list.delete": "حذف",
+  "shopmod.list.confirm_delete": "تأكيد؟",
+  "message.shopmod.delete_has_offers": "§cاحذف كل العروض قبل حذف المتجر.",
+  "message.shopmod.deleted": "§aتم حذف متجرك.",
+  "message.shopmod.sold": "§aاشترى %s من متجرك §e%s x%s§a مقابل §e%s x%s",
+  "message.shopmod.missed_sales": "§6أثناء غيابك:",
+  "shopmod.list.search": "ابحث باسم اللاعب",
+  "shopmod.list.create_short": "إنشاء",
+  "shopmod.list.recover_short": "استرجاع"
+}

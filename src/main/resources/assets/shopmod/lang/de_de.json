@@ -1,0 +1,23 @@
+{
+  "item.shopmod.market_stall": "Marktstand",
+  "message.shopmod.need_item": "§cStelle zuerst einen Marktstand her und benutze ihn mit Rechtsklick.",
+  "message.shopmod.created": "§aShop erstellt: §e%s's Shop",
+  "message.shopmod.button_added": "§7Der Marktstand ist jetzt ein Knopf in deinem Inventar.",
+  "message.shopmod.closed_for_buyers": "§cDieser Shop ist gerade geschlossen.",
+  "message.shopmod.opened": "§aDein Shop ist geöffnet.",
+  "message.shopmod.open_failed": "§cDer Shop konnte hier nicht geöffnet werden.",
+  "shopmod.list.open_shop": "Shop öffnen",
+  "shopmod.list.close_shop": "Shop schließen",
+  "shopmod.list.recover": "Klicken, um Gegenstände zurückzuholen",
+  "shopmod.list.closed_tag": "(geschlossen)",
+  "shopmod.button.tooltip": "Shops",
+  "shopmod.list.delete": "Löschen",
+  "shopmod.list.confirm_delete": "Sicher?",
+  "message.shopmod.delete_has_offers": "§cEntferne alle Angebote, bevor du den Shop löschst.",
+  "message.shopmod.deleted": "§aDein Shop wurde gelöscht.",
+  "message.shopmod.sold": "§a%s hat §e%s x%s§a in deinem Shop für §e%s x%s§a gekauft",
+  "message.shopmod.missed_sales": "§6Während du weg warst:",
+  "shopmod.list.search": "Nach Spieler suchen",
+  "shopmod.list.create_short": "Erstellen",
+  "shopmod.list.recover_short": "Abholen"
+}
